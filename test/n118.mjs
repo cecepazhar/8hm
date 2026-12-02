@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const root='/home/claude/test';
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]); if(p==='/')p='/index.test.html'; const f=path.join(root,p); if(!fs.existsSync(f)){r.writeHead(404);r.end();return;} const ext=path.extname(f); r.writeHead(200,{'content-type':ext==='.js'||ext==='.mjs'?'text/javascript':ext==='.html'?'text/html':'application/octet-stream'}); fs.createReadStream(f).pipe(r);}).listen(8823);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push('PE '+e.message)); pg.on('console',m=>{ if(m.type()==='error'&&!/Failed to load/.test(m.text())) {errs.push(m.text()); Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)))).then(v=>console.log('CE',v.join(' ').slice(0,500)));}; }); pg.on("pageerror",e=>console.log("PE",e.message)); pg.on("console",m=>{ if(m.type()==="error") Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)).catch(()=>"?"))).then(v=>console.log("CE",v.join(" ").slice(0,400))); });
+await pg.setViewport({width:1200,height:760}); await pg.goto('http://localhost:8823/',{waitUntil:'domcontentloaded'}); await new Promise(r=>setTimeout(r,9000));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await pg.screenshot({path:'/tmp/s0.png'});
+await pg.waitForFunction(()=>{const b=document.querySelector('#spStart');return b&&!b.disabled;},{timeout:20000});
+await pg.evaluate(()=>document.querySelector('#spStart').click()); await sl(2500);
+const r=await pg.evaluate(()=>{const H=window.__house; const THREE_rc=null; const out=[]; const W=H.scene.getObjectByName('tembokPulau'); const m=new Float32Array(16); let inRoad=0,tot=W.count; for(let i=0;i<tot;i++){ W.getMatrixAt(i,{elements:m,fromArray(){}}) } return {count:tot}; });
+console.log(JSON.stringify(r));
+const r2=await pg.evaluate(()=>{const H=window.__house; const W=H.scene.getObjectByName('tembokPulau'); const M=W.instanceMatrix.array; let road=0,tot=W.count; for(let i=0;i<tot;i++){ const x=M[i*16+12],z=M[i*16+14]; if(x>-9&&x<1) road++; } return {tot,road}; });
+console.log('wall segs in road corridor',JSON.stringify(r2),'errs',JSON.stringify(errs));
+await b.close(); srv.close();

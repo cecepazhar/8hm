@@ -1,0 +1,20 @@
+[app]
+name = "8 House Manglayang"
+slug = "8house"
+bundle_id = "com.fathforce.8house"
+version = "0.1.0"
+accent_color = "emerald"
+error_prefix = "H8"
+description = "Simulator rumah keluarga 3 lantai di lereng Manglayang — jalan-jalan, ibadah, kebutuhan, ekonomi CACoin."
+brand = "8 House"
+
+[window]
+title = "8 House Manglayang"
+width = 1280
+height = 800
+min_width = 420
+min_height = 520
+
+[modules]
+simulator_enabled = true
+cacoin_enabled = true

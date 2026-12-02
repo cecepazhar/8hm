@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/house-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["Cecep Saeful Azhar Hidayat <cecep.azhtech@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/cecepazhar/8house"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

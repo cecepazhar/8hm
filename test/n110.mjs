@@ -1,0 +1,32 @@
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const root='/home/claude/test';
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]); if(p==='/')p='/index.test.html'; const f=path.join(root,p); if(!fs.existsSync(f)){r.writeHead(404);r.end();return;} const ext=path.extname(f); r.writeHead(200,{'content-type':ext==='.js'||ext==='.mjs'?'text/javascript':ext==='.html'?'text/html':'application/octet-stream'}); fs.createReadStream(f).pipe(r);}).listen(8823);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push('PE '+e.message)); pg.on('console',m=>{ if(m.type()==='error'&&!/Failed to load/.test(m.text())) {errs.push(m.text()); Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)))).then(v=>console.log('CE',v.join(' ').slice(0,500)));}; }); pg.on("pageerror",e=>console.log("PE",e.message)); pg.on("console",m=>{ if(m.type()==="error") Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)).catch(()=>"?"))).then(v=>console.log("CE",v.join(" ").slice(0,400))); });
+await pg.setViewport({width:1200,height:760}); await pg.goto('http://localhost:8823/',{waitUntil:'domcontentloaded'}); await new Promise(r=>setTimeout(r,9000));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await pg.screenshot({path:'/tmp/s0.png'});
+await pg.waitForFunction(()=>{const b=document.querySelector('#spStart');return b&&!b.disabled;},{timeout:20000});
+const eraBtns=await pg.evaluate(()=>[...document.querySelectorAll('.sp-chips[data-k="era"] button')].map(b=>b.textContent+(b.disabled?'(dis)':'')));
+console.log('era',eraBtns);
+await pg.evaluate(()=>{ document.querySelector('.sp-chips[data-k="lang"] button[data-v="id"]').click(); document.querySelector('.sp-chips[data-k="era"] button[data-v="awal"]').click(); });
+await pg.evaluate(()=>document.querySelector('#spStart').click()); await sl(800);
+const st=()=>pg.evaluate(()=>({id:window.story16.S16.id,on:window.story16.S16.on,disp:getComputedStyle(document.getElementById('story16')).display,txt:document.getElementById('s16txt').textContent.slice(0,70),btns:[...document.querySelectorAll('#s16ch button')].map(b=>b.textContent)}));
+console.log('open',JSON.stringify(await st()));
+await pg.screenshot({path:'/tmp/st1.png'});
+const adv=async()=>{ await pg.evaluate(()=>window.story16.sGo('next')); await sl(150); await pg.evaluate(()=>{ const b=document.querySelector('#s16ch button'); }); };
+const step=async(choice)=>{ // complete typing then act
+  await pg.evaluate(()=>{ const S=window.story16.S16; if(!S.done) window.story16.sGo('next'); }); await sl(100);
+  await pg.evaluate((c)=>{ const b=c==null?document.querySelector('#s16ch button[data-i="next"]'):document.querySelector('#s16ch button[data-i="'+c+'"]'); b&&b.click(); },choice); await sl(120); };
+// path: n1 next, n2 next, n3 choose 1 (belum mapan)->n4 choose 1 (beri waktu)->n4b->n3 choose0->n5...
+await step(null); await step(null); await step(1); console.log('n4',(await st()).id); await step(1); console.log('n4b',(await st()).id); await step(null); console.log('back n3',(await st()).id);
+await step(0); await step(null); await step(null); await step(0); /* n7 choose 0 */ await step(1); /* n8 choose bohong */ console.log('n8b',(await st()).id); await pg.screenshot({path:'/tmp/st2.png'});
+await step(0); console.log('n9',(await st()).id); await step(null); await step(1); console.log('n10b',(await st()).id); await step(null); console.log('n10',(await st()).id);
+await step(0); console.log('n11',(await st()).id); await step(null); await step(1); console.log('n13 (utang)',(await st()).id); await step(null); await step(0); console.log('n15',(await st()).id); await pg.screenshot({path:'/tmp/st3.png'});
+await step(null); await step(null); await step(null); await step(null);
+console.log('end',JSON.stringify(await st())); await pg.screenshot({path:'/tmp/st4.png'});
+console.log('save',await pg.evaluate(()=>localStorage.getItem('story16')));
+console.log('stat',await pg.evaluate(()=>JSON.stringify([window.story16.S16.stat,window.story16.S16.flags])));
+await pg.evaluate(()=>document.querySelector('#s16ch button[data-i="free"]').click()); await sl(500);
+console.log('after free',JSON.stringify(await pg.evaluate(()=>({disp:getComputedStyle(document.getElementById('story16')).display,paused:window.__house.GC.paused,pl:window.__house.PL.id}))));
+console.log('errs',JSON.stringify(errs.slice(0,3))); await b.close(); srv.close();

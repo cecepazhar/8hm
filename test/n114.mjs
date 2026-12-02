@@ -1,0 +1,25 @@
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const root='/home/claude/test';
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]); if(p==='/')p='/index.test.html'; const f=path.join(root,p); if(!fs.existsSync(f)){r.writeHead(404);r.end();return;} const ext=path.extname(f); r.writeHead(200,{'content-type':ext==='.js'||ext==='.mjs'?'text/javascript':ext==='.html'?'text/html':'application/octet-stream'}); fs.createReadStream(f).pipe(r);}).listen(8823);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push('PE '+e.message)); pg.on('console',m=>{ if(m.type()==='error'&&!/Failed to load/.test(m.text())) {errs.push(m.text()); Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)))).then(v=>console.log('CE',v.join(' ').slice(0,500)));}; }); pg.on("pageerror",e=>console.log("PE",e.message)); pg.on("console",m=>{ if(m.type()==="error") Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)).catch(()=>"?"))).then(v=>console.log("CE",v.join(" ").slice(0,400))); });
+await pg.setViewport({width:1200,height:760}); await pg.goto('http://localhost:8823/',{waitUntil:'domcontentloaded'}); await new Promise(r=>setTimeout(r,9000));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await pg.screenshot({path:'/tmp/s0.png'});
+await pg.waitForFunction(()=>{const b=document.querySelector('#spStart');return b&&!b.disabled;},{timeout:20000});
+const read=()=>pg.evaluate(()=>{const S=window.__house.SET; return JSON.stringify({pmode:S.pmode,q:S.quality,cap:S.fpscap,rs:S.rs,shd:S.shd,vd:S.vd,tr:S.traffic,bi:S.birds,hud:S.hud});});
+console.log('init',await read());
+for(const m of ['bal','perf','std']){ await pg.evaluate((m)=>document.querySelector('.sp-chips[data-k="pmode"] button[data-v="'+m+'"]').click(),m); console.log(m,await read()); }
+await pg.evaluate(()=>document.querySelector('.sp-chips[data-k="pmode"] button[data-v="perf"]').click());
+await pg.evaluate(()=>document.querySelector('.sp-chips[data-k="vd"] button[data-v="300"]').click()); console.log('manual->',await read());
+await pg.evaluate(()=>{ for(const k of ['fps','cpu','mem','gpu','tmp']) document.querySelector('#spHud button[data-h="'+k+'"]').click(); });
+await pg.evaluate(()=>document.querySelector('.sp-chips[data-k="pmode"] button[data-v="bal"]').click());
+await pg.evaluate(()=>document.querySelector('#spStart').click()); await sl(5000);
+console.log('hud text:\n'+await pg.evaluate(()=>document.getElementById('perfHud').innerText));
+console.log('applied',await pg.evaluate(()=>({far:window.__house.camera.far,disp:document.getElementById('perfHud').style.display})));
+await pg.screenshot({path:'/tmp/hud.png'});
+await pg.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'F3',key:'F3'}))); await sl(800);
+console.log('F3 off',await pg.evaluate(()=>document.getElementById('perfHud').style.display));
+await pg.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'F3',key:'F3'}))); await sl(800);
+console.log('F3 on',await pg.evaluate(()=>document.getElementById('perfHud').style.display));
+console.log('errs',JSON.stringify(errs.slice(0,3))); await b.close(); srv.close();

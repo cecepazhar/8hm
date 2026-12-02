@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const root='/home/claude/test';
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]); if(p==='/')p='/index.test.html'; const f=path.join(root,p); if(!fs.existsSync(f)){r.writeHead(404);r.end();return;} const ext=path.extname(f); r.writeHead(200,{'content-type':ext==='.js'||ext==='.mjs'?'text/javascript':ext==='.html'?'text/html':'application/octet-stream'}); fs.createReadStream(f).pipe(r);}).listen(8823);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push('PE '+e.message)); pg.on('console',m=>{ if(m.type()==='error'&&!/Failed to load/.test(m.text())) {errs.push(m.text()); Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)))).then(v=>console.log('CE',v.join(' ').slice(0,500)));}; }); pg.on("pageerror",e=>console.log("PE",e.message)); pg.on("console",m=>{ if(m.type()==="error") Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)).catch(()=>"?"))).then(v=>console.log("CE",v.join(" ").slice(0,400))); });
+await pg.setViewport({width:1200,height:760}); await pg.goto('http://localhost:8823/',{waitUntil:'domcontentloaded'}); await new Promise(r=>setTimeout(r,9000));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await pg.screenshot({path:'/tmp/s0.png'});
+await pg.waitForFunction(()=>{const b=document.querySelector('#spStart');return b&&!b.disabled;},{timeout:20000});
+await pg.evaluate(()=>document.querySelector('#spStart').click()); await sl(1500);
+await pg.evaluate(()=>{ window.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit1',key:'1'})); }); await sl(500);
+await pg.evaluate(()=>{ const H=window.__house; H.autoplay16end&&H.autoplay16end(); H.GC.speed=0; H.PL.view='tps'; });
+const shots=[[21.4,0.3,8.45,-Math.PI/2,'a'],[22.7,1.2,8.45,-Math.PI/2,'b'],[23.6,1.7,7.9,Math.PI,'c'],[22.5,2.4,7.4,Math.PI/2,'d']];
+console.log('lv',await pg.evaluate(()=>{ const H=window.__house; return JSON.stringify(H.PLAN?H.PLAN.levels.map(l=>[l.id,l.y,l.slab]):'noPLAN')+' wallH='+(H.PLAN&&H.PLAN.wallH); }));
+console.log('up',await pg.evaluate(()=>{ const H=window.__house; const T=H.THREE; const out=[]; for(const [x,z] of [[22.2,8.45],[21.5,8.45],[23.4,7.4],[22.2,7.4]]){ const rc=new T.Raycaster(new T.Vector3(x,1.0,z),new T.Vector3(0,1,0),0,6); rc.camera=H.camera; const h=rc.intersectObject(H.scene,true).filter(i=>i.object.visible).slice(0,3).map(i=>+i.point.y.toFixed(2)+'/'+(i.face&&i.face.normal.y.toFixed(1))); out.push([x,z,h]); } return JSON.stringify(out); }));
+for(const [x,y,z,yaw,n] of shots){ await pg.evaluate(([x,y,z,yaw])=>{ const H=window.__house; H.rig.position.set(x,y,z); H.setYaw(yaw,0.55); },[x,y,z,yaw]); await sl(1200); await pg.screenshot({path:'/tmp/rf_'+n+'.png'});
+  console.log(n,JSON.stringify(await pg.evaluate(()=>{ const H=window.__house; const T=H.THREE; const cam=H.camera; const rc=new T.Raycaster(); const hits=[]; for(const [dx,dy] of [[0,0],[0,.5],[0,-.5],[.5,0],[-.5,0]]){ rc.setFromCamera(new T.Vector2(dx,dy),cam); const it=rc.intersectObjects(H.scene?H.scene.children:[],true).filter(i=>i.object.visible)[0]; if(it){ let o=it.object,chain=[]; while(o&&chain.length<4){ chain.push(o.name||o.type); o=o.parent; } hits.push([+it.distance.toFixed(2),+it.point.y.toFixed(2),chain.join('<')]); } } return hits; }))); }
+console.log('errs',JSON.stringify(errs.slice(0,3))); await b.close(); srv.close();

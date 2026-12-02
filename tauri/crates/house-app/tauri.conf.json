@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "8 House Manglayang",
+  "version": "0.1.0",
+  "identifier": "com.fathforce.8house",
+  "build": { "frontendDist": "../../frontend" },
+  "app": {
+    "windows": [
+      { "title": "8 House Manglayang", "width": 1280, "height": 800, "minWidth": 420, "minHeight": 520, "resizable": true }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "appimage"],
+    "category": "Game",
+    "shortDescription": "Simulator rumah keluarga 3 lantai",
+    "longDescription": "Simulator rumah keluarga 3 lantai di lereng Manglayang: jalan-jalan, ibadah, kebutuhan harian, ekonomi CACoin.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"]
+  }
+}
