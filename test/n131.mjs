@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const root='/home/claude/test';
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]); if(p==='/')p='/index.test.html'; const f=path.join(root,p); if(!fs.existsSync(f)){r.writeHead(404);r.end();return;} const ext=path.extname(f); r.writeHead(200,{'content-type':ext==='.js'||ext==='.mjs'?'text/javascript':ext==='.html'?'text/html':'application/octet-stream'}); fs.createReadStream(f).pipe(r);}).listen(8823);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push('PE '+e.message)); pg.on('console',m=>{ if(m.type()==='error'&&!/Failed to load/.test(m.text())) {errs.push(m.text()); Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)))).then(v=>console.log('CE',v.join(' ').slice(0,500)));}; }); pg.on("pageerror",e=>console.log("PE",e.message)); pg.on("console",m=>{ if(m.type()==="error") Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)).catch(()=>"?"))).then(v=>console.log("CE",v.join(" ").slice(0,400))); });
+await pg.setViewport({width:1200,height:760}); await pg.goto('http://localhost:8823/',{waitUntil:'domcontentloaded'}); await new Promise(r=>setTimeout(r,9000));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await pg.screenshot({path:'/tmp/s0.png'});
+const ev=(f,a)=>pg.evaluate(f,a);
+await pg.waitForFunction(()=>{const b=document.querySelector('#spStart');return b&&!b.disabled;},{timeout:60000}); await pg.evaluate(()=>document.querySelector('#spStart').click()); await sl(2500);
+await ev(()=>{ const H=window.__house,c=window.city16; H.SET.era='modern'; c.force(true); c.reset(); H.RES.koin=900000000; c.build('c2','warung'); c.build('c0','pasar'); c.buyAngkot(); c.build('b1','toko'); H.GC.paused=false; H.GC.speed=6; H.GC.min+=60*24*3; });
+await sl(3000);
+await ev(()=>{ const H=window.__house; H.GC.min=Math.floor(H.GC.min/1440)*1440+8*60; });
+console.log('st',JSON.stringify(await ev(()=>{ const C=window.city16.C(); return [C.t,C.pop,Object.entries(C.pl).map(([k,b])=>k+b.st)]; })));
+await ev(()=>{ window.__house.GC.speed=12; window.city16.C().pop=80; }); await sl(35000);
+console.log('angkot',JSON.stringify(await ev(()=>{ const c=window.city16,C=c.C(); return {angkot:C.angkot, ang:c.ANG().map(a=>[a.z.toFixed(1),a.wait||0]), riders:c.riders(), vis:C.vis, cit:c.CIT().length, paid:Math.round(C.paid/1000)}; })));
+console.log('errs',JSON.stringify(errs.slice(0,5)));
+await b.close(); srv.close(); process.exit(0);

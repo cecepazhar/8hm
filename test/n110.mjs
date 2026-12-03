@@ -27,6 +27,6 @@ await step(null); await step(null); await step(null); await step(null);
 console.log('end',JSON.stringify(await st())); await pg.screenshot({path:'/tmp/st4.png'});
 console.log('save',await pg.evaluate(()=>localStorage.getItem('story16')));
 console.log('stat',await pg.evaluate(()=>JSON.stringify([window.story16.S16.stat,window.story16.S16.flags])));
-await pg.evaluate(()=>document.querySelector('#s16ch button[data-i="free"]').click()); await sl(500);
+await pg.evaluate(()=>{const e=document.querySelector('#s16ch button[data-i="free"]'); e&&e.click();}); await sl(500);
 console.log('after free',JSON.stringify(await pg.evaluate(()=>({disp:getComputedStyle(document.getElementById('story16')).display,paused:window.__house.GC.paused,pl:window.__house.PL.id}))));
 console.log('errs',JSON.stringify(errs.slice(0,3))); await b.close(); srv.close();

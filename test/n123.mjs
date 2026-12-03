@@ -1,0 +1,24 @@
+import puppeteer from 'puppeteer-core'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const root='/home/claude/test';
+const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]); if(p==='/')p='/index.test.html'; const f=path.join(root,p); if(!fs.existsSync(f)){r.writeHead(404);r.end();return;} const ext=path.extname(f); r.writeHead(200,{'content-type':ext==='.js'||ext==='.mjs'?'text/javascript':ext==='.html'?'text/html':'application/octet-stream'}); fs.createReadStream(f).pipe(r);}).listen(8823);
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const pg=await b.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push('PE '+e.message)); pg.on('console',m=>{ if(m.type()==='error'&&!/Failed to load/.test(m.text())) {errs.push(m.text()); Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)))).then(v=>console.log('CE',v.join(' ').slice(0,500)));}; }); pg.on("pageerror",e=>console.log("PE",e.message)); pg.on("console",m=>{ if(m.type()==="error") Promise.all(m.args().map(a=>a.evaluate(x=>x&&x.stack||String(x)).catch(()=>"?"))).then(v=>console.log("CE",v.join(" ").slice(0,400))); });
+await pg.setViewport({width:1200,height:760}); await pg.goto('http://localhost:8823/',{waitUntil:'domcontentloaded'}); await new Promise(r=>setTimeout(r,9000));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await pg.screenshot({path:'/tmp/s0.png'});
+const ev=(f,a)=>pg.evaluate(f,a);
+console.log('modern',JSON.stringify(await ev(()=>{ const c=window.city16; return {open:c.cityOpen(),pl:Object.entries(c.C().pl).map(([k,b])=>k+':'+b.t+':'+b.st), berkah:c.C().berkah, pop:c.C().pop}; })));
+await ev(()=>{ window.city16.loan(); });
+console.log('loan',JSON.stringify(await ev(()=>{ const c=window.city16, H=window.__house; return {cash:H.RES.koin/1000, loan:c.C().loan/1000, pops:c.pops().length}; })));
+console.log('build',JSON.stringify(await ev(()=>{ const c=window.city16; return [c.canBuild('c2','warung'), c.build('c2','warung'), c.canBuild('c1','rs'), c.canBuild('a4','sd'), c.build('b1','toko'), c.canBuild('b1','toko'), JSON.stringify(Object.entries(c.C().pl).map(([k,b])=>k+':'+b.t+':'+b.st)) ]; })));
+await sl(800);
+console.log('plotvis',JSON.stringify(await ev(()=>{ const c=window.city16; return {pg:Object.keys(c.PG), workers:c.WORKERS().length}; })));
+// maju 1 hari penuh
+await ev(()=>{ const H=window.__house; H.GC.min=Math.ceil(H.GC.min/1440)*1440+60+1440*0; H.GC.paused=false; });
+await sl(4500);
+console.log('after day',JSON.stringify(await ev(()=>{ const c=window.city16, H=window.__house; return {cash:Math.round(H.RES.koin/1000), t:c.C().t, pl:Object.entries(c.C().pl).map(([k,b])=>k+':'+b.t+':'+b.st+':'+(b.stg)), cit:c.CIT().length}; })));
+await ev(()=>{ const H=window.__house; H.GC.min+=1440*2; });
+await sl(5000);
+console.log('after 3d',JSON.stringify(await ev(()=>{ const c=window.city16, H=window.__house, C=c.C(); return {cash:Math.round(H.RES.koin/1000), t:C.t, pl:Object.entries(C.pl).map(([k,b])=>k+':'+b.t+':'+b.st+':vd'+b.vd+':inc'+Math.round((b.inc||0)/1000)+':incY'+Math.round((b.incY||0)/1000)), cit:c.CIT().length, vis:C.vis, paid:Math.round(C.paid/1000), yest:C.yest, pops:c.pops().length}; })));
+console.log('errs',JSON.stringify(errs.slice(0,5)));
+await b.close(); srv.close(); process.exit(0);
