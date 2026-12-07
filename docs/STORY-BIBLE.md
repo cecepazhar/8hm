@@ -54,7 +54,7 @@ Tenang ─┘         ╲______╱  ╲________╱        └─
 ## 4. Tokoh
 
 ### 4.1 Pemain — "Kamu"
-- **Nama:** bisa diubah (default: *Arif*).
+- **Nama:** bisa diubah (default: *Arif*). **Jangan** memakai nama asli pembuat/ keluarga.
 - **Usia:** 34. **Asal:** kampung ini, pergi 15 tahun.
 - **Kerja terakhir:** staf gudang/ logistik di kota.
 - **Ingin:** rumah layak, anak sekolah, tidak gagal dua kali.
@@ -62,7 +62,7 @@ Tenang ─┘         ╲______╱  ╲________╱        └─
 - **Rahasia:** punya utang Rp 3 jt yang belum diceritakan ke istri.
 - **Arc:** dari "memperbaiki rumah" → "menerima bahwa tinggal adalah pilihan".
 
-### 4.2 Istri — *Rina* (32)
+### 4.2 Istri — *Rina* (32, nama bisa diubah)
 - Sabar, praktis, lebih berani bicara daripada suami.
 - Ingin anak punya masa kecil yang tidak penuh kekhawatiran.
 - Takut jadi beban; diam-diam menjual perhiasan kalau uang habis.
@@ -362,3 +362,5 @@ Aturan produksi: tulis Inggris dulu, minta editor, baru tulis ulang Indonesia. J
 - Tidak ada karakter jahat tanpa alasan.
 - Tidak ada akhir yang menghukum pemain karena bermain santai.
 - Tidak ada referensi ke 8HM, keluarga nyata, atau rumah asli — ini fiksi.
+- **Tidak memakai nama anggota keluarga nyata** (nama pasangan, anak, atau orang tua). Default fiktif: Arif, Rina, Aqila; pemain bebas mengganti.
+- Penghormatan kepada keluarga ditulis di kredit ("for the ones who kept the lights on"), tanpa nama lengkap dan tanpa foto.
