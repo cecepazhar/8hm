@@ -1,6 +1,6 @@
 # Konsep Game Baru — 2.5D, Godot 4.x
 
-> Lanjutan dari `ANALISA-PRODUK.md`. GDD lengkap: `GDD-TEPI-LERENG.md` (judul kerja *Rice & Rain*). 8HM tetap jadi cita-cita keluarga (tidak dikomersialkan); dokumen ini untuk **IP baru** yang bisa dirilis, disukai, dan menghasilkan.
+> Lanjutan dari `ANALISA-PRODUK.md`. GDD lengkap: `GDD-LERENG.md` (*Lereng: Hillside Life*), plus `BRAND-GUIDE.md`, `STORY-BIBLE.md`, `MARKETING-PLAN.md`. 8HM tetap jadi cita-cita keluarga (tidak dikomersialkan); dokumen ini untuk **IP baru** yang bisa dirilis, disukai, dan menghasilkan.
 > Modal: Claude (AI coding) + aset high-fidelity. Engine: Godot 4.
 
 ---

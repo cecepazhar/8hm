@@ -1,9 +1,9 @@
-# GDD — *Rice & Rain* (judul kerja: Tepi Lereng)
+# GDD — *Lereng: Hillside Life*
 ### Cozy life-sim isometrik 2.5D · Godot 4.7 · solo dev
 
 > Dokumen ini adalah konsep lengkap v1. Semua angka adalah **target yang bisa diuji**, bukan janji.
-> Judul belum final — lihat §15 dan §20.
-> Rangkaian dokumen: `ANALISA-PRODUK.md` (audit 8HM) → `KONSEP-GAME-2.5D.md` (pilihan genre & engine) → dokumen ini (GDD).
+> Judul final: **Lereng: Hillside Life** · Studio: **Fathforce Studio** · Repo: `fathforce/lereng`.
+> Rangkaian dokumen: `ANALISA-PRODUK.md` (audit 8HM) → `KONSEP-GAME-2.5D.md` (pilihan genre & engine) → dokumen ini (GDD) → `BRAND-GUIDE.md` · `STORY-BIBLE.md` · `MARKETING-PLAN.md`.
 
 ---
 
@@ -334,7 +334,7 @@ Rilis 1.0 realistis: **bulan 9–10**. Kalau bulan 4 gate gagal → pivot ke Kon
 
 ## 15. Nama & positioning
 
-**Status: belum final.** Dua kandidat hidup berdampingan; keputusan diambil sebelum repo dibuat (§20).
+**Status: FINAL — *Lereng: Hillside Life*.** Studio: **Fathforce Studio**. Repo: `fathforce/lereng`.
 
 ### 15.1 Kriteria penilaian
 1. Bisa diucapkan orang Inggris tanpa ragu.
@@ -356,8 +356,8 @@ Rilis 1.0 realistis: **bulan 9–10**. Kalau bulan 4 gate gagal → pivot ke Kon
 | Hillside Seasons | — | ✅ | "Hillside" sudah ada | — | ditolak |
 | Manglayang | nama gunung | ❌ | bebas | — | ditolak |
 
-### 15.3 Rekomendasi
-**Judul: *Rice & Rain*. Studio: *Lereng Studio*.**
+### 15.3 Keputusan
+**Judul: *Lereng: Hillside Life*. Studio: *Fathforce Studio*.**
 
 Alasan: judul harus dipahami dalam 2 detik oleh pembeli Steam; studio tidak. "Rice & Rain" menyebut dua hal yang langsung menjelaskan loop (tanam + hujan), mudah diingat, kosong di Steam, dan domainnya bebas. "Lereng" tetap hidup sebagai nama studio, domain `lereng.game`, dan nama wilayah di dalam game — jadi identitas lokal tidak hilang.
 
@@ -416,7 +416,7 @@ Kalau jawabannya "ya" — lanjut bulan 1. Kalau "belum" — perbaiki visual/ ras
 | TikTok `@lereng` | ❌ terpakai | pakai `@lerenggame` (bebas) |
 | X `@lereng` | ⚠️ tidak bisa dicek | diblokir tanpa login |
 
-**Naming kit yang disarankan:** `riceandrain.com` (utama) + `lereng.game` (studio/ redirect) · GitHub org `lerengstudio`, repo `rice-and-rain` · itch `lerenggame` · IG + YouTube `@lereng` · TikTok `@lerenggame` · Steam page bulan ke-4 (US$100, sekaligus mengunci nama).
+**Naming kit final:** `lereng.game` (utama) + `lereng.app` (redirect) · GitHub `fathforce/lereng` · itch `lerenggame` · IG + YouTube `@lereng` · TikTok `@lerenggame` · Steam page bulan ke-4 (US$100, sekaligus mengunci nama).
 
 Status domain bisa berubah dalam hitungan jam. Amankan sebelum mengumumkan.
 
@@ -488,7 +488,7 @@ Yang benar-benar menggerakkan penjualan, berurutan: wishlist sebelum rilis → d
 ### Masih terbuka
 | Keputusan | Pilihan | Batas waktu |
 |---|---|---|
-| Judul | *Rice & Rain* vs *Lereng* | sebelum repo dibuat |
+| ~~Judul~~ | **FINAL: *Lereng: Hillside Life*** | selesai |
 | Nama desa | Cileuweung vs nama Sunda lain | sebelum vertical slice |
 | Harga Android | Rp 49.000 vs F2P + iklan | sebelum build Android |
 
